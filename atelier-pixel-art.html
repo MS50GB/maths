@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier pixel art – Maths 4e</title>
+<meta name="claude:search" content="Atelier de pixel art pour réviser les maths de 4e : chaque bonne réponse à une question de calcul dévoile des cases colorées d’un tableau en pixels (cœur, notes de musique, fleur). Jeu de coloriage mystère éducatif, avec encouragements et explications.">
+<style>
+:root{--bg:#f4f6ff;--fg:#1d2340;--card:#fff;--acc:#6c4cf1;--ok:#16a34a;--ko:#ea580c;--mut:#6b7280;--bd:#dfe3f5;--hid:#c9cee6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141830;--fg:#eef0ff;--card:#1f2547;--acc:#9b85ff;--ok:#4ade80;--ko:#fb923c;--mut:#a1a8c9;--bd:#323a6b;--hid:#3a4272;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141830;--fg:#eef0ff;--card:#1f2547;--acc:#9b85ff;--ok:#4ade80;--ko:#fb923c;--mut:#a1a8c9;--bd:#323a6b;--hid:#3a4272;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:auto;padding:14px}h1{font-size:1.4rem;margin:.2em 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.n,.b{border:2px solid var(--bd);border-radius:18px;padding:9px 14px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.n.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.b{display:block;width:100%;border-radius:14px;margin:8px 0;text-align:left}.b:hover{border-color:var(--acc)}
+.ok{border-color:var(--ok)!important}.ko{border-color:var(--ko)!important}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,340px);margin:12px auto}
+#grid i{aspect-ratio:1;border-radius:4px;background:var(--hid);display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--mut);font-size:.8rem}
+#grid i.e{background:transparent}#grid i.f{animation:pop .5s}
+@keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.25)}to{transform:scale(1)}}
+.box{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}
+.fb{padding:12px;border-radius:12px;margin:10px 0;border:2px solid}.fb.ok{background:color-mix(in srgb,var(--ok) 15%,transparent)}.fb.ko{background:color-mix(in srgb,var(--ko) 15%,transparent)}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 2px;font-size:.9em;line-height:1.2}.fr u{text-decoration:none;border-bottom:1.5px solid currentColor;padding:0 3px}.fr b{font-weight:400}
+.s{color:var(--mut);font-size:.9rem}
+</style></head><body><main>
+<h1>🎨 Atelier pixel art</h1>
+<p class="s">Réponds juste : chaque bonne réponse dévoile 2 cases de ton tableau !</p>
+<div class="row" id="art"></div>
+<div id="grid"></div><p class="s" id="pr" style="text-align:center"></p>
+<div class="row" id="th"></div>
+<div id="qa"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),g=(a,b)=>b?g(b,a%b):a,sg=v=>v<0?'−'+(-v):''+v,
+f=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,'<span class="fr"><u>$1</u><b>$2</b></span>'),
+Q=(q,r,w,e)=>{w=[...new Set(w.map(String))].filter(x=>x!=String(r)).slice(0,3);const i=R(0,w.length);w.splice(i,0,String(r));return{q,ch:w,i,e}};
+const PAL={R:'#e11d48',W:'#fda4af',B:'#7c3aed',P:'#ec4899',O:'#facc15',G:'#16a34a'};
+const ART=[{n:'Cœur',e:'❤️',d:['.RR..RR.','RRRRRRRR','RWRRRRRR','RRRRRRRR','.RRRRRR.','..RRRR..','...RR...','........']},
+{n:'Musique',e:'🎵',d:['..BBBBBB','..BBBBBB','..B....B','..B....B','..B....B','.BB...BB','BBB..BBB','.B....B.']},
+{n:'Fleur',e:'🌸',d:['..PPPP..','.PPOOPP.','PPOOOOPP','.PPOOPP.','..PPPP..','...GG...','.GGGGG..','...GG...']}];
+const TH=['Tous','Relatifs','Fractions','Puissances','Racines','Équations','Pythagore','Pourcentages'];
+const GEN=[
+()=>{const x=R(2,9),y=R(2,9),s=R(0,1)?1:-1,t=R(0,1)?1:-1,r=s*t*x*y;return Q(`(${sg(s*x)}) × (${sg(t*y)}) = ?`,sg(r),[sg(-r),sg(x+y),sg(-(x+y)),sg(r+10)],`${s*t>0?'Même signe → positif':'Signes différents → négatif'}, et ${x} × ${y} = ${x*y}. Résultat : ${sg(r)}.`)},
+()=>{let a,b;const d=R(2,6);do{a=R(1,5);b=R(2,7)}while(a>=b||g(a,b)>1);return Q(`Simplifie {${a*d}|${b*d}}`,`{${a}|${b}}`,[`{${b}|${a}}`,`{${a*d}|${b}}`,`{${a}|${b*d}}`,`{${a+1}|${b}}`],`On divise le haut et le bas par ${d} : {${a*d}|${b*d}} = {${a}|${b}}.`)},
+()=>{const b=R(2,5),n=R(2,4),m=R(2,5),k=R(2,5);return R(0,1)?Q(`${b}<sup>${n}</sup> = ?`,b**n,[b*n,n**b,b**n+b,b**n+2,b**n-1],`${b}<sup>${n}</sup> = ${Array(n).fill(b).join(' × ')} = ${b**n}.`):Q(`${b}<sup>${m}</sup> × ${b}<sup>${k}</sup> = ?`,`${b}<sup>${m+k}</sup>`,[`${b}<sup>${m*k}</sup>`,`${b*b}<sup>${m+k}</sup>`,`${b}<sup>${m+k+1}</sup>`,`${b}<sup>${m+k+2}</sup>`],`Même nombre : on additionne les exposants, ${m} + ${k} = ${m+k}.`)},
+()=>{const k=R(3,12);return Q(`√${k*k} = ?`,k,[k*k/2,k+1,k-1,k*2],`${k} × ${k} = ${k*k}, donc √${k*k} = ${k}.`)},
+()=>{const a=R(2,6),b=R(1,9),x=R(2,9),c=a*x+b;return Q(`Résous ${a}x + ${b} = ${c}`,`x = ${x}`,[`x = ${c-b}`,`x = ${x+1}`,`x = ${c-a}`,`x = ${x-1}`],`${a}x = ${c} − ${b} = ${c-b}, donc x = ${c-b} ÷ ${a} = ${x}.`)},
+()=>{const T=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]][R(0,4)];return Q(`ABC rectangle en A, AB = ${T[0]} et AC = ${T[1]}. BC = ?`,T[2],[T[0]+T[1],T[2]*T[2],T[2]+1,T[2]-1],`BC² = ${T[0]}² + ${T[1]}² = ${T[0]**2+T[1]**2}, donc BC = ${T[2]}.`)},
+()=>{const p=[10,20,25,30,40][R(0,4)],N=[40,60,80,120,200][R(0,4)],r=p*N/100;return Q(`${p} % de ${N} = ?`,r,[p,N-r,p+N,p*N],`${p} % de ${N} = ${N} × ${(p/100+'').replace('.',',')} = ${r}.`)}];
+const OK=['Bravo, championne ! 🌟','Excellent, continue ! 👏','Tu gères, quelle artiste ! 🎉'],KO=['Pas grave, on apprend en essayant ! 💜','Presque ! Lis l’explication, tu y es presque. 🌱','Courage, ton tableau t’attend ! 🚀'];
+let S={a:0,d:[[],[],[]]},th=0,cur,fresh=[];try{S=JSON.parse(localStorage.getItem('px'))||S}catch(e){}
+const save=()=>{try{localStorage.setItem('px',JSON.stringify(S))}catch(e){}},
+cells=i=>{const o=[];ART[i].d.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!='.')o.push(y*8+x)}));return o};
+function draw(){const A=ART[S.a],dn=S.d[S.a];
+$('#art').innerHTML=ART.map((a,i)=>`<button class="n ${i==S.a?'on':''}" onclick="S.a=${i};save();draw();nq()">${a.e} ${a.n} ${S.d[i].length==cells(i).length?'✅':''}</button>`).join('');
+$('#th').innerHTML=TH.map((t,i)=>`<button class="n ${i==th?'on':''}" onclick="th=${i};draw();nq()">${t}</button>`).join('');
+$('#grid').innerHTML=A.d.map((r,y)=>[...r].map((c,x)=>{const k=y*8+x;return c=='.'?'<i class="e"></i>':dn.includes(k)?`<i class="${fresh.includes(k)?'f':''}" style="background:${PAL[c]}"></i>`:'<i>?</i>'}).join('')).join('');
+$('#pr').textContent=dn.length+' / '+cells(S.a).length+' cases dévoilées'}
+function nq(){fresh=[];const A=cells(S.a);if(S.d[S.a].length>=A.length){$('#qa').innerHTML=`<div class="box" style="text-align:center;font-size:1.3rem">🎉 Ton œuvre « ${ART[S.a].n} » est terminée !<br>Quelle artiste !<br><button class="n on" style="margin-top:10px" onclick="S.d[S.a]=[];save();draw();nq()">🔄 La recolorier</button></div>`;return}
+cur=GEN[th?th-1:R(0,GEN.length-1)]();$('#qa').innerHTML=`<div class="box"><h3>${f(cur.q)}</h3>`+cur.ch.map((c,k)=>`<button class="b" onclick="ans(${k})">${f(c)}</button>`).join('')+'</div><div id="fb"></div>'}
+function ans(k){const bs=document.querySelectorAll('.b'),r=k==cur.i;bs.forEach((b,x)=>{b.disabled=true;if(x==cur.i)b.classList.add('ok');else if(x==k)b.classList.add('ko')});
+let h;if(r){const hid=cells(S.a).filter(c=>!S.d[S.a].includes(c));fresh=hid.sort(()=>Math.random()-.5).slice(0,2);S.d[S.a].push(...fresh);save();h=`<div class="fb ok"><b>${OK[R(0,2)]} +${fresh.length} cases</b><br>${f(cur.e)}</div>`}
+else h=`<div class="fb ko"><b>${KO[R(0,2)]}</b><br>${f(cur.e)}<br>La bonne réponse : <b>${f(cur.ch[cur.i])}</b>.</div>`;
+$('#fb').innerHTML=h+'<button class="n on" onclick="nq()">Suivant →</button>';if(r)draw()}
+draw();nq();
+</script></body></html>
